@@ -15,6 +15,7 @@ var FG_COLORS = ['#000000', '#b5382a', '#1f5aa8', '#2e7d32'];
 var TRACE_COLORS = ['#c0c0c0', '#e8b4b0', '#b8cfe8'];
 var GRID_COLORS = ['#808000', '#b5382a', '#1f5aa8'];
 var FONT_SIZE = 72; /* cellSize = round(72 * 1.34) = 96 */
+var SHEET_CELL = 64; /* 手机屏宽有限：拆分表格子用 64css px，配合自适应每行个数 */
 
 function isHanzi(ch) {
   return /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(ch);
@@ -91,19 +92,32 @@ Page({
       gridType: GRID_VALUES[d.gridIndex],
       gridStyle: STYLE_VALUES[d.styleIndex],
       gridColor: GRID_COLORS[d.gridColorIndex],
-      cellSize: Math.round(FONT_SIZE * 1.34),
-      perRow: 8, gapX: 10, gapY: 10, pad: 16,
+      cellSize: SHEET_CELL,
+      perRow: this.sheetPerRow(), gapX: 10, gapY: 10, pad: 16,
       outline: false
     };
+  },
+
+  /* 每行个数按屏宽自适应：整表宽度不超屏幕，避免横向裁切 */
+  sheetPerRow: function () {
+    var chrome = this.data.focus ? 0 : 72; /* page+card+stage 内边距合计(css px) */
+    var avail = this.winW - chrome;
+    var cell = SHEET_CELL, gap = 10, pad = 16;
+    var n = Math.floor((avail - pad * 2 + gap) / (cell + gap));
+    return Math.max(1, Math.min(8, n));
   },
 
   /* 按当前 data.canvasW/H 设置画布物理像素并重设变换 */
   applySize: function (draw) {
     var c = this.canvas;
     if (!c) return;
-    c.width = Math.round(this.data.canvasW * this.dpr);
-    c.height = Math.round(this.data.canvasH * this.dpr);
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    /* 限制物理边长 ≤4096，避免超长笔顺表超出 canvas 纹理上限而白屏 */
+    var dpr = Math.min(this.dpr, 4096 / this.data.canvasW, 4096 / this.data.canvasH);
+    dpr = Math.max(0.5, dpr);
+    this.usedDpr = dpr;
+    c.width = Math.round(this.data.canvasW * dpr);
+    c.height = Math.round(this.data.canvasH * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (draw) draw();
   },
 
