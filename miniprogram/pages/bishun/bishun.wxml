@@ -1,0 +1,90 @@
+<view class="page {{focus ? 'focus-page' : ''}}">
+
+  <!-- 控制区（专注模式下隐藏） -->
+  <view class="card" wx:if="{{!focus}}">
+    <view class="input-row">
+      <input class="hanzi-input" value="{{input}}" bindinput="onInput" bindconfirm="onQuery"
+        placeholder="输入汉字，如：少年强则国强" confirm-type="search" />
+      <button class="btn btn-primary" bindtap="onQuery">查笔顺</button>
+    </view>
+    <view class="nav-row">
+      <button class="btn btn-sm" bindtap="onPrev">上一个</button>
+      <text class="char-pos">{{charPos}}</text>
+      <button class="btn btn-sm" bindtap="onNext">下一个</button>
+    </view>
+
+    <view class="opt-grid">
+      <view class="opt-cell">
+        <text class="opt-label">拆分方式</text>
+        <picker range="{{splitOptions}}" value="{{splitIndex}}" bindchange="onSplitChange">
+          <view class="picker-val">{{splitOptions[splitIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="opt-cell">
+        <text class="opt-label">装饰边框</text>
+        <picker range="{{gridOptions}}" value="{{gridIndex}}" bindchange="onGridChange">
+          <view class="picker-val">{{gridOptions[gridIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="opt-cell">
+        <text class="opt-label">查询类型</text>
+        <picker range="{{queryOptions}}" value="{{queryIndex}}" bindchange="onQueryChange">
+          <view class="picker-val">{{queryOptions[queryIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="opt-cell">
+        <text class="opt-label">格线线型</text>
+        <picker range="{{styleOptions}}" value="{{styleIndex}}" bindchange="onStyleChange">
+          <view class="picker-val">{{styleOptions[styleIndex]}} ▾</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="color-row">
+      <text class="opt-label">字颜色</text>
+      <view class="swatches">
+        <view wx:for="{{fgColors}}" wx:key="*this" class="swatch {{fgIndex === index ? 'on' : ''}}"
+          style="background:{{item}}" data-idx="{{index}}" bindtap="onFgTap"></view>
+      </view>
+    </view>
+    <view class="color-row">
+      <text class="opt-label">描红色</text>
+      <view class="swatches">
+        <view wx:for="{{traceColors}}" wx:key="*this" class="swatch {{traceIndex === index ? 'on' : ''}}"
+          style="background:{{item}}" data-idx="{{index}}" bindtap="onTraceTap"></view>
+      </view>
+    </view>
+    <view class="color-row">
+      <text class="opt-label">框颜色</text>
+      <view class="swatches">
+        <view wx:for="{{gridColors}}" wx:key="*this" class="swatch {{gridColorIndex === index ? 'on' : ''}}"
+          style="background:{{item}}" data-idx="{{index}}" bindtap="onGridColorTap"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 画布区 -->
+  <view class="card stage-card">
+    <scroll-view class="stage-scroll" scroll-x="{{queryType === 'sheet'}}" scroll-y="{{queryType === 'sheet'}}"
+      style="height:{{stageH}}px">
+      <canvas type="2d" id="stage" style="width:{{canvasW}}px;height:{{canvasH}}px"></canvas>
+    </scroll-view>
+    <view class="anim-bar" wx:if="{{queryType !== 'sheet' && hasContent}}">
+      <button class="btn btn-primary btn-sm" bindtap="onPlayTap">{{playLabel}}</button>
+      <button class="btn btn-sm" bindtap="onReplay">重播</button>
+      <text class="stroke-info">{{strokeInfo}}</text>
+    </view>
+    <view class="empty-tip" wx:if="{{!hasContent}}">输入汉字后点击「查笔顺」</view>
+  </view>
+
+  <!-- 操作区 -->
+  <view class="action-row" wx:if="{{!focus}}">
+    <button class="btn" bindtap="onSave">保存图片</button>
+    <button class="btn" bindtap="toggleFocus">专注模式</button>
+  </view>
+  <view class="focus-bar" wx:if="{{focus}}">
+    <button class="btn btn-sm" bindtap="toggleFocus">退出专注</button>
+    <button class="btn btn-sm" bindtap="onSave">保存图片</button>
+    <text class="stroke-info" wx:if="{{queryType !== 'sheet'}}">{{strokeInfo}}</text>
+  </view>
+</view>

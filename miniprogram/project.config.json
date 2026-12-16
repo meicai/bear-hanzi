@@ -1,0 +1,14 @@
+{
+  "description": "小熊汉字笔顺学习软件 v2.0 · 微信小程序版",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "libVersion": "latest",
+  "projectname": "bear-hanzi-miniprogram",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  },
+  "condition": {}
+}

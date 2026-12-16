@@ -1,0 +1,3 @@
+/* 字母/数字字帖 */
+.check-group { display: flex; flex-wrap: wrap; }
+.zt-note { margin-top: 16rpx; }

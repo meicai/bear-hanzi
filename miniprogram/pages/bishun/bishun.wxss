@@ -1,0 +1,70 @@
+/* 学汉字笔顺 */
+.input-row { display: flex; gap: 16rpx; align-items: center; }
+.hanzi-input {
+  flex: 1;
+  min-width: 0;
+  border: 1rpx solid #d8cdb6;
+  border-radius: 12rpx;
+  background: #fffef9;
+  padding: 12rpx 20rpx;
+  font-size: 32rpx;
+  font-family: KaiTi, STKaiti, serif;
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+  margin-top: 16rpx;
+}
+.char-pos { font-size: 26rpx; color: #b5382a; font-family: KaiTi, STKaiti, serif; }
+
+.opt-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx 28rpx;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #d8cdb6;
+}
+.opt-cell { display: flex; align-items: center; gap: 10rpx; }
+
+.color-row { display: flex; align-items: center; gap: 18rpx; margin-top: 16rpx; }
+.color-row .opt-label { min-width: 110rpx; }
+
+.stage-card { padding: 16rpx; }
+.stage-scroll { width: 100%; }
+.stage-scroll canvas { display: block; }
+.anim-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 16rpx;
+  flex-wrap: wrap;
+}
+.stroke-info { font-size: 24rpx; color: #5c554a; }
+.empty-tip {
+  text-align: center;
+  color: #5c554a;
+  font-size: 26rpx;
+  padding: 24rpx 0 8rpx;
+}
+
+.action-row { display: flex; gap: 20rpx; justify-content: center; margin-top: 8rpx; }
+
+/* 专注模式：隐藏控制区，画布撑满屏幕 */
+.focus-page { padding: 0; }
+.focus-page .stage-card {
+  margin: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  padding: 0;
+  box-shadow: none;
+}
+.focus-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 24rpx;
+}

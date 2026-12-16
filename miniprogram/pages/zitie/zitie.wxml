@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="card">
+    <view class="card-title">字帖内容</view>
+    <textarea class="zt-textarea" value="{{text}}" bindinput="onTextInput" bindblur="onTextBlur"
+      bindconfirm="onTextConfirm" placeholder="输入要练习的汉字" maxlength="200" auto-height></textarea>
+
+    <view class="opt-row">
+      <text class="opt-label">每个字</text>
+      <view class="stepper">
+        <button class="step-btn" data-field="rowsPerChar" data-delta="-1" bindtap="step">−</button>
+        <text class="step-val">{{rowsPerChar}}</text>
+        <button class="step-btn" data-field="rowsPerChar" data-delta="1" bindtap="step">＋</button>
+      </view>
+      <text class="opt-unit">行</text>
+      <text class="opt-label">描红</text>
+      <view class="stepper">
+        <button class="step-btn" data-field="traceRows" data-delta="-1" bindtap="step">−</button>
+        <text class="step-val">{{traceRows}}</text>
+        <button class="step-btn" data-field="traceRows" data-delta="1" bindtap="step">＋</button>
+      </view>
+      <text class="opt-unit">行</text>
+    </view>
+
+    <view class="opt-row">
+      <text class="opt-label">首字范</text>
+      <switch checked="{{showModel}}" bindchange="onSwitchModel" color="#b5382a" />
+      <text class="opt-label">显示页码</text>
+      <switch checked="{{pageNumber}}" bindchange="onSwitchPageNum" color="#b5382a" />
+    </view>
+
+    <view class="opt-row">
+      <text class="opt-label">排版</text>
+      <picker range="{{duplexOptions}}" value="{{duplexIndex}}" bindchange="onDuplexChange">
+        <view class="picker-val">{{duplexOptions[duplexIndex]}} ▾</view>
+      </picker>
+      <text class="opt-label">边框</text>
+      <picker range="{{gridOptions}}" value="{{gridIndex}}" bindchange="onGridChange">
+        <view class="picker-val">{{gridOptions[gridIndex]}} ▾</view>
+      </picker>
+      <text class="opt-label">字号</text>
+      <picker range="{{sizeOptions}}" value="{{sizeIndex}}" bindchange="onSizeChange">
+        <view class="picker-val">{{sizeOptions[sizeIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="mini missing-note" wx:if="{{missingNote}}">{{missingNote}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">A4 预览 <text class="mini" wx:if="{{generating}}">生成中…</text></view>
+    <view class="preview-wrap">
+      <canvas type="2d" id="page" style="width:{{cssW}}px;height:{{cssH}}px"></canvas>
+    </view>
+    <view class="pagenav">
+      <button class="btn btn-sm" bindtap="prevPage" disabled="{{pageIndex <= 0}}">‹ 上一页</button>
+      <text class="pageinfo">第 {{pageIndex + 1}} / {{pageCount}} 页</text>
+      <button class="btn btn-sm" bindtap="nextPage" disabled="{{pageIndex >= pageCount - 1}}">下一页 ›</button>
+    </view>
+    <button class="btn btn-primary save-btn" bindtap="savePage">保存当前页到相册</button>
+    <view class="mini zt-note">A4 整版（210×297mm）· 首字范深色示范，描红行浅灰描写，其余空行练习；双面排版偶数页页码在左下。多页请逐页保存后打印。</view>
+  </view>
+</view>

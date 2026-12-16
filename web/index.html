@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小熊汉字笔顺 · 网页版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="brand">
+    <span class="bear" aria-hidden="true">🐻</span>
+    <div>
+      <h1>小熊汉字笔顺</h1>
+      <p class="tagline">笔顺查询 · 动画演示 · 字帖生成 · 拼音发音 <span class="ver">网页复刻版 v2.0</span></p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="bishun" role="tab">学汉字笔顺</button>
+    <button class="tab" data-tab="pinyin" role="tab">拼音字母</button>
+    <button class="tab" data-tab="zitie" role="tab">汉字字帖</button>
+    <button class="tab" data-tab="engnum" role="tab">字母/数字字帖</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ 学汉字笔顺 ============ -->
+  <section id="tab-bishun" class="tabpanel active">
+    <div class="controls">
+      <fieldset class="grp">
+        <legend>拆分方式</legend>
+        <label class="radio"><input type="radio" name="splitMode" value="follow"><span>跟随式</span></label>
+        <label class="radio"><input type="radio" name="splitMode" value="cumulative" checked><span>笔画式</span></label>
+        <label class="radio"><input type="radio" name="splitMode" value="trace"><span>描红</span></label>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>颜色与间距</legend>
+        <div class="row"><label>字颜色</label><input type="color" id="fgColor" value="#000000"></div>
+        <div class="row"><label>描红色</label><input type="color" id="traceColor" value="#c0c0c0"></div>
+        <div class="row"><label>字横间距</label><input type="number" id="gapX" value="10" min="0" max="80"></div>
+        <div class="row"><label>字竖间距</label><input type="number" id="gapY" value="10" min="0" max="80"></div>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>装饰边框</legend>
+        <div class="row"><select id="gridType"><option value="tian" selected>田字格</option><option value="mi">米字格</option><option value="none">无</option></select></div>
+        <div class="row"><select id="gridStyle"><option value="outer" selected>外实里虚</option><option value="solid">全实线</option><option value="dashed">全虚线</option></select></div>
+        <div class="row"><label>框颜色</label><input type="color" id="gridColor" value="#808000"></div>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>显示</legend>
+        <div class="row"><label>字号</label><select id="fontSize"><option>48</option><option>60</option><option selected>72</option><option>96</option><option>120</option><option>160</option></select></div>
+        <div class="row"><label>每行个数</label><select id="perRow"><option>4</option><option>6</option><option selected>8</option><option>10</option><option>12</option><option>16</option></select></div>
+        <label class="check"><input type="checkbox" id="showOutline"><span>显示汉字轮廓</span></label>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>保存为图片</legend>
+        <div class="row radios">
+          <label class="radio"><input type="radio" name="imgType" value="bmp"><span>bmp</span></label>
+          <label class="radio"><input type="radio" name="imgType" value="jpg" checked><span>jpg</span></label>
+          <label class="radio"><input type="radio" name="imgType" value="png"><span>png</span></label>
+        </div>
+        <div class="row radios">
+          <span class="mini">分辨率dpi</span>
+          <label class="radio"><input type="radio" name="dpi" value="96"><span>96</span></label>
+          <label class="radio"><input type="radio" name="dpi" value="300" checked><span>300</span></label>
+          <label class="radio"><input type="radio" name="dpi" value="600"><span>600</span></label>
+        </div>
+        <div class="row btns">
+          <button id="btnSave" class="btn">保 存</button>
+          <button id="btnBatch" class="btn">批量导出</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>查询类型</legend>
+        <label class="radio"><input type="radio" name="queryType" value="sheet" checked><span>笔顺查询</span></label>
+        <label class="radio"><input type="radio" name="queryType" value="anim"><span>动画演示</span></label>
+        <label class="radio"><input type="radio" name="queryType" value="step"><span>逐笔显示</span></label>
+      </fieldset>
+
+      <div class="grp side-btns">
+        <button id="btnFullscreen" class="btn big">全屏模式</button>
+        <button id="btnAbout" class="btn">关 于</button>
+      </div>
+    </div>
+
+    <div class="querybar">
+      <label for="hanziInput">请输入汉字：</label>
+      <input type="text" id="hanziInput" value="少年强则国强" placeholder="输入汉字，如：少年强则国强" autocomplete="off">
+      <button id="btnQuery" class="btn primary">查笔顺</button>
+      <button id="btnPrev" class="btn">上一个</button>
+      <button id="btnNext" class="btn">下一个</button>
+      <span id="charPos" class="charpos"></span>
+    </div>
+
+    <div id="stageWrap" class="stage-wrap">
+      <div id="animBar" class="animbar hidden">
+        <button id="btnPlay" class="btn primary">⏸ 暂停</button>
+        <button id="btnReplay" class="btn">↺ 重播</button>
+        <span id="strokeInfo" class="strokeinfo"></span>
+        <button id="btnExitFs" class="btn hidden">退出全屏</button>
+      </div>
+      <div id="stageScroll" class="stage-scroll">
+        <canvas id="stage"></canvas>
+        <div id="stageEmpty" class="stage-empty">在上方输入汉字，点击「查笔顺」开始学习 ✍️</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 拼音字母 ============ -->
+  <section id="tab-pinyin" class="tabpanel">
+    <p class="hint">点击字母按钮即可听到发音 🔊（优先使用内置真人音质音频，无音频时自动使用浏览器语音）</p>
+    <div id="pinyinGroups"></div>
+  </section>
+
+  <!-- ============ 汉字字帖 ============ -->
+  <section id="tab-zitie" class="tabpanel">
+    <div id="zitiePanel"></div>
+  </section>
+
+  <!-- ============ 字母/数字字帖 ============ -->
+  <section id="tab-engnum" class="tabpanel">
+    <div id="engnumPanel"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  字形数据：<a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">makemeahanzi</a>（Arphic 公共授权，楷体风格，收录 9500+ 汉字） · 本页面为「小熊汉字笔顺学习软件 v2.0」的网页复刻，可离线使用
+</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>关于 · 小熊汉字笔顺</h2>
+    <p>本应用复刻自 Windows 软件《小熊汉字笔顺学习软件 v2.0》，保留其四大功能：</p>
+    <ul>
+      <li><b>学汉字笔顺</b>：跟随式 / 笔画式 / 描红三种拆分，田字格 / 米字格，动画演示与逐笔显示，图片保存与批量导出。</li>
+      <li><b>拼音字母</b>：声母、韵母、整体认读音节点读发音。</li>
+      <li><b>汉字字帖</b>：A4 字帖排版，范字 + 描红 + 空行练习，单双面页码，高 dpi 导出打印。</li>
+      <li><b>字母/数字字帖</b>：英文大小写字母与数字字帖。</li>
+    </ul>
+    <p>笔画矢量数据来自开源项目 makemeahanzi / hanzi-writer-data（Arphic Public License），共收录 9531 个汉字，按需加载、完全离线可用。</p>
+    <p class="mini">提示：批量导出「全部汉字」需渲染 9531 张图片，耗时较长，请耐心等待。</p>
+    <button id="btnCloseModal" class="btn primary">知道了</button>
+  </div>
+</div>
+
+<div id="progress" class="progress hidden">
+  <div class="progress-card">
+    <div class="spinner"></div>
+    <p id="progressText">正在导出…</p>
+    <div class="bar"><div id="progressBar"></div></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="core.js"></script>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

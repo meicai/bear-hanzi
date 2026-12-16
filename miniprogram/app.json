@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/bishun/bishun",
+    "pages/pinyin/pinyin",
+    "pages/zitie/zitie",
+    "pages/engnum/engnum"
+  ],
+  "window": {
+    "navigationBarTitleText": "小熊汉字笔顺",
+    "navigationBarBackgroundColor": "#f6f0e2",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f0e2"
+  },
+  "tabBar": {
+    "color": "#5c554a",
+    "selectedColor": "#b5382a",
+    "backgroundColor": "#fffdf7",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/bishun/bishun", "text": "笔顺" },
+      { "pagePath": "pages/pinyin/pinyin", "text": "拼音" },
+      { "pagePath": "pages/zitie/zitie", "text": "字帖" },
+      { "pagePath": "pages/engnum/engnum", "text": "字母数字" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

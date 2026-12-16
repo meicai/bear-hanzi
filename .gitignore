@@ -1,0 +1,12 @@
+# 构建产物与本地参考资料（不入仓库）
+dist/
+src-data/
+chm2/
+help.chm
+
+# 本地环境
+.venv/
+.chrome-*/
+node_modules/
+__pycache__/
+*.log
