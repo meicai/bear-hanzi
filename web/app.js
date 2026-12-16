@@ -29,31 +29,71 @@ function hideProgress() { $('#progress').classList.add('hidden'); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isHanzi = ch => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(ch);
 
-/* ---------------- 数据按需加载（script 注入，file:// 可用） ---------------- */
+/* ---------------- 数据按需加载（script 注入，file:// 可用；慢网络多源回退） ---------------- */
 const chunkCache = Object.create(null);
 const chunkLoading = Object.create(null);
+const chunkFailed = Object.create(null);
 window.__hzChunk = function (id, part) { Object.assign(chunkCache, part); };
-function loadChunk(id) {
-  if (chunkLoading[id]) return chunkLoading[id];
-  chunkLoading[id] = new Promise((res, rej) => {
+/* GitHub Pages 在部分网络下大文件极慢；jsDelivr 镜像本仓库作为回退源。
+   本地/file:// 优先相对路径（离线可用）；github.io 上优先 CDN。 */
+const CDN_BASES = [
+  'https://cdn.jsdelivr.net/gh/meicai/bear-hanzi@main/web/',
+  'https://fastly.jsdelivr.net/gh/meicai/bear-hanzi@main/web/',
+  'https://testingcf.jsdelivr.net/gh/meicai/bear-hanzi@main/web/',
+];
+function injectScript(src, timeoutMs) {
+  return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'data/chunk-' + String(id).padStart(2, '0') + '.js';
-    s.onload = () => res();
-    s.onerror = () => rej(new Error('字库分块加载失败：' + id));
+    let settled = false;
+    const finish = ok => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      s.onload = s.onerror = null;
+      if (ok) res();
+      else { s.remove(); rej(new Error('加载失败：' + src)); }
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    s.onload = () => finish(true);
+    s.onerror = () => finish(false);
+    s.src = src;
     document.head.appendChild(s);
   });
+}
+function loadChunk(id) {
+  if (chunkLoading[id]) return chunkLoading[id];
+  const file = 'data/chunk-' + String(id).padStart(2, '0') + '.js';
+  const onPages = /github\.io$/.test(location.hostname);
+  const sources = onPages
+    ? CDN_BASES.map(b => b + file).concat([file])
+    : [file].concat(navigator.onLine === false ? [] : CDN_BASES.map(b => b + file));
+  chunkLoading[id] = (async () => {
+    for (const src of sources) {
+      try { await injectScript(src, 8000); delete chunkFailed[id]; return true; }
+      catch (e) { /* 换下一个源重试 */ }
+    }
+    delete chunkLoading[id]; /* 允许下次查询重试 */
+    chunkFailed[id] = true;
+    return false;
+  })();
   return chunkLoading[id];
 }
 async function ensureChars(chars) {
   const list = [...new Set(chars)];
   const ids = [...new Set(list.filter(c => window.HANZI_INDEX[c] != null && !chunkCache[c]).map(c => window.HANZI_INDEX[c]))];
-  await Promise.all(ids.map(loadChunk));
-  const out = {}, missing = [];
+  let slowTimer = null;
+  if (ids.length) slowTimer = setTimeout(() => toast('字库加载中…网络较慢时请稍候', 6000), 1200);
+  try { await Promise.all(ids.map(loadChunk)); }
+  finally { clearTimeout(slowTimer); }
+  const out = {}, missing = [], failed = [];
   for (const c of list) {
     if (chunkCache[c]) out[c] = chunkCache[c];
-    else missing.push(c);
+    else {
+      missing.push(c);
+      if (window.HANZI_INDEX[c] != null && chunkFailed[window.HANZI_INDEX[c]]) failed.push(c);
+    }
   }
-  return { data: out, missing };
+  return { data: out, missing, failed };
 }
 
 /* ---------------- BMP 编码（24 位无损，白底） ---------------- */
@@ -186,8 +226,9 @@ async function doQuery(singleChar) {
   if (singleChar == null) bi.cur = 0;
   else bi.cur = Math.max(0, Math.min(all.length - 1, singleChar));
   const showChars = radioVal('queryType') === 'sheet' && singleChar == null ? all : [all[bi.cur]];
-  const { data, missing } = await ensureChars(showChars);
-  if (missing.length) toast('字库暂未收录：' + missing.join('、'), 3500);
+  const { data, missing, failed } = await ensureChars(showChars);
+  if (failed && failed.length) toast('网络原因加载失败：' + failed.join('、') + '，请检查网络后重试', 4000);
+  else if (missing.length) toast('字库暂未收录：' + missing.join('、'), 3500);
   bi.items = showChars.filter(c => data[c]).map(c => ({ ch: c, data: data[c] }));
   $('#charPos').textContent = all.length > 1 ? `第 ${bi.cur + 1} / ${all.length} 字：${all[bi.cur]}` : '';
   $('#stageEmpty').classList.add('hidden');
