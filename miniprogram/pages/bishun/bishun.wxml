@@ -75,6 +75,7 @@
       <text class="stroke-info">{{strokeInfo}}</text>
     </view>
     <view class="empty-tip" wx:if="{{!hasContent}}">输入汉字后点击「查笔顺」</view>
+    <view class="mini scroll-tip" wx:if="{{queryType === 'sheet' && hasContent}}">笔顺表较宽，可左右 / 上下滑动查看</view>
   </view>
 
   <!-- 操作区 -->

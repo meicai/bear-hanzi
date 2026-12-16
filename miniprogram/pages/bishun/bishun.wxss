@@ -17,7 +17,16 @@
   gap: 20rpx;
   margin-top: 16rpx;
 }
-.char-pos { font-size: 26rpx; color: #b5382a; font-family: KaiTi, STKaiti, serif; }
+/* 按钮均分剩余宽度，位置文字不换行不压缩（避免竖排挤字） */
+.nav-row .btn { flex: 1; min-width: 0; padding: 0 10rpx; }
+.char-pos {
+  flex: none;
+  white-space: nowrap;
+  font-size: 26rpx;
+  color: #b5382a;
+  font-family: KaiTi, STKaiti, serif;
+}
+.scroll-tip { text-align: center; padding-top: 10rpx; }
 
 .opt-grid {
   display: flex;
