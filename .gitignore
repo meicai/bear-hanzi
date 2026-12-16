@@ -10,3 +10,6 @@ help.chm
 node_modules/
 __pycache__/
 *.log
+
+# 微信开发者工具个人私有配置（官方建议不入库）
+miniprogram/project.private.config.json
